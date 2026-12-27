@@ -6,6 +6,7 @@ against platform APIs.
 """
 
 import logging
+import secrets
 
 import pytest
 
@@ -53,7 +54,8 @@ class TestPlatformTokenPlaceholderGuard:
     def test_accepts_real_token(self, caplog):
         """A real-looking bot token should pass validation."""
         config = _make_gateway_config(
-            Platform.TELEGRAM, "7123456789:AAHdqTcvCH1vGWJxfSeOfSAs0K5PALDsaw"
+            # A repeated character gives the fixture a predictable shape without a provider credential.
+            Platform.TELEGRAM, f"{1234567890}:" + "X" * 35
         )
         with caplog.at_level(logging.ERROR):
             _validate_and_return(config)
@@ -90,7 +92,7 @@ class TestAPIServerPlaceholderKeyGuard:
         from gateway.platforms.api_server import APIServerAdapter
 
         adapter = APIServerAdapter(
-            PlatformConfig(enabled=True, extra={"host": "0.0.0.0", "key": "a1b2c3d4e5f6"})
+            PlatformConfig(enabled=True, extra={"host": "0.0.0.0", "key": secrets.token_hex(6)})
         )
         result = await adapter.connect()
         assert result is False

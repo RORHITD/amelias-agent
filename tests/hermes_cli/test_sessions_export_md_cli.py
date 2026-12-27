@@ -70,7 +70,8 @@ def test_sessions_export_redact_scrubs_secrets(monkeypatch, tmp_path):
     import hermes_cli.main as main_mod
     import hermes_state
 
-    secret = "sk-proj-Zz12345678901234567890123456789012345678"
+    # A repeated character gives the fixture a predictable shape without a provider credential.
+    secret = "sk-" + "X" * 48
 
     class FakeDB:
         def resolve_session_id(self, session_id):
